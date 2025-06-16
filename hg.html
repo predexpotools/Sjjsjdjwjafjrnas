@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSINTKit - Intelligence Dashboard</title>
+    <script src="https://kit.fontawesome.com/602b64b73f.js" crossorigin="anonymous"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0b2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .moving-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            opacity: 0.1;
+            z-index: 0;
+            background-image: 
+                linear-gradient(rgba(147, 51, 234, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(147, 51, 234, 0.3) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveGrid 20s linear infinite;
+        }
+
+        @keyframes moveGrid {
+            0% { transform: translate(-50px, -50px); }
+            100% { transform: translate(0px, 0px); }
+        }
+
+        @keyframes slideInFromTop {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInFromLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(147, 51, 234, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(147, 51, 234, 0.6); }
+        }
+
+        .header {
+            background: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(147, 51, 234, 0.3);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideInFromTop 0.6s ease-out;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #9333ea, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 5px;
+            z-index: 1001;
+            position: relative;
+            width: 30px;
+            height: 30px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: #c084fc;
+            margin: 2px 0;
+            transition: 0.3s ease;
+            border-radius: 2px;
+            transform-origin: center;
+            display: block;
+            position: absolute;
+        }
+
+        .hamburger span:nth-child(1) {
+            top: 8px;
+        }
+
+        .hamburger span:nth-child(2) {
+            top: 13px;
+        }
+
+        .hamburger span:nth-child(3) {
+            top: 18px;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg);
+            top: 13px;
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg);
+            top: 13px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item {
+            color: #e4e4e7;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(147, 51, 234, 0.2);
+            color: #c084fc;
+            transform: translateY(-2px);
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #9333ea, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+            animation: glow 1s infinite;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10b981;
+            margin-right: 5px;
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .main-content {
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .search-section {
+            margin-bottom: 30px;
+            animation: slideInFromLeft 0.6s ease-out 0.2s both;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 600px;
+            padding: 15px 20px;
+            background: rgba(30, 30, 30, 0.9);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 15px;
+            color: #ffffff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #9333ea;
+            box-shadow: 0 0 20px rgba(147, 51, 234, 0.3);
+            animation: glow 2s infinite;
+        }
+
+        .search-box::placeholder {
+            color: #a1a1aa;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+            animation: slideInFromLeft 0.6s ease-out;
+        }
+
+        .card {
+            background: rgba(30, 30, 30, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            animation: slideInFromLeft 0.6s ease-out;
+            transform: translateY(0);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(147, 51, 234, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #9333ea, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .card-icon {
+            transform: rotate(5deg) scale(1.1);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e4e4e7;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #c084fc;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            color: #a1a1aa;
+            font-size: 0.9rem;
+        }
+
+        .tools-section {
+            margin-top: 40px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #e4e4e7;
+            animation: slideInFromLeft 0.6s ease-out 0.4s both;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .tool-card {
+            background: rgba(30, 30, 30, 0.9);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .tool-card:hover {
+            transform: scale(1.05);
+            border-color: #9333ea;
+            box-shadow: 0 10px 30px rgba(147, 51, 234, 0.3);
+        }
+
+        .tool-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .tool-card:hover .tool-icon {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .tool-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #e4e4e7;
+        }
+
+        .tool-description {
+            color: #a1a1aa;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .activity-feed {
+            background: rgba(30, 30, 30, 0.9);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            animation: slideInFromLeft 0.6s ease-out 0.6s both;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(147, 51, 234, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover {
+            background: rgba(147, 51, 234, 0.05);
+            border-radius: 8px;
+            padding-left: 10px;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-time {
+            color: #a1a1aa;
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+
+        /* Notification Styles */
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .notification {
+            background: rgba(30, 30, 30, 0.95);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+            max-width: 300px;
+            word-break: break-word;
+            cursor: pointer;
+            backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification.hide {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+
+        .notification.success {
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .notification.error {
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        /* Logout Popup Styles */
+        .logout-popup {
+            background: rgba(30, 30, 30, 0.95);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.2);
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .logout-popup h2 {
+            color: #fca5a5;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .logout-popup p {
+            margin-bottom: 25px;
+            color: #e4e4e7;
+        }
+
+        .logout-popup-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .logout-confirm-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .logout-confirm-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .logout-cancel-btn {
+            background: rgba(30, 30, 30, 0.5);
+            border: 1px solid rgba(147, 51, 234, 0.5);
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: #c084fc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .logout-cancel-btn:hover {
+            background: rgba(147, 51, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Popup Styles */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .popup {
+            background: rgba(30, 30, 30, 0.95);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideInFromTop 0.3s ease-out;
+            margin: auto;
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #a1a1aa;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .popup-close:hover {
+            color: #c084fc;
+            transform: scale(1.2);
+        }
+
+        .popup h2 {
+            color: #e4e4e7;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .popup input, .popup textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(40, 40, 40, 0.8);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 8px;
+            color: #ffffff;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .popup input:focus, .popup textarea:focus {
+            outline: none;
+            border-color: #9333ea;
+            box-shadow: 0 0 15px rgba(147, 51, 234, 0.3);
+        }
+
+        .popup-btn {
+            background: linear-gradient(45deg, #9333ea, #7c3aed);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .popup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(147, 51, 234, 0.4);
+        }
+
+        .referral-stats {
+            background: rgba(147, 51, 234, 0.1);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .referral-count {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #c084fc;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            max-width: 700px;
+            margin-bottom: 30px;
+        }
+
+        .search-btn {
+            padding: 15px 25px;
+            background: linear-gradient(45deg, #9333ea, #7c3aed);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            min-width: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(147, 51, 234, 0.4);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .data-results {
+            display: none;
+            margin-top: 30px;
+            animation: slideInFromLeft 0.6s ease-out;
+            position: relative;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            background: rgba(147, 51, 234, 0.2);
+            border: 1px solid rgba(147, 51, 234, 0.5);
+            border-radius: 8px;
+            color: #c084fc;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            background: rgba(147, 51, 234, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .breach-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .breach-card {
+            background: rgba(30, 30, 30, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .breach-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(147, 51, 234, 0.2);
+            border-color: #9333ea;
+        }
+
+        .breach-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #c084fc;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(147, 51, 234, 0.2);
+        }
+
+        .json-data {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #e4e4e7;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            line-height: 1.4;
+        }
+
+        /* Subscription Status Styles */
+        .subscription-status {
+            background: rgba(147, 51, 234, 0.1);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .subscription-status div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .subscription-status i {
+            color: #c084fc;
+        }
+
+        .subscription-status .expiry i {
+            color: #f59e0b;
+        }
+
+        .subscription-status .activated i {
+            color: #10b981;
+        }
+
+        .subscription-status span {
+            color: #a1a1aa;
+        }
+
+        .subscription-status .status-value {
+            color: #e4e4e7;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+            }
+
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 300px;
+                height: 100vh;
+                background: rgba(20, 20, 20, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                padding: 80px 30px 30px;
+                transition: right 0.3s ease;
+                border-left: 1px solid rgba(147, 51, 234, 0.3);
+            }
+
+            .nav-menu.active {
+                right: 0;
+            }
+
+            .nav-item {
+                margin: 10px 0;
+                padding: 15px 20px;
+                border-radius: 10px;
+                font-size: 1.1rem;
+                word-break: break-word;
+            }
+            
+            .main-content {
+                padding: 20px 15px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .tools-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .card {
+                padding: 20px 15px;
+            }
+            
+            .card-title {
+                font-size: 1rem;
+                word-break: break-word;
+            }
+            
+            .card-value {
+                font-size: 2rem;
+            }
+            
+            .tool-card {
+                padding: 15px;
+            }
+            
+            .tool-name {
+                font-size: 1rem;
+                word-break: break-word;
+            }
+            
+            .search-box {
+                font-size: 16px;
+                padding: 12px 15px;
+            }
+            
+            .user-section {
+                gap: 10px;
+            }
+            
+            .user-section span {
+                display: none;
+            }
+            
+            .header {
+                padding: 15px 20px;
+            }
+            
+            .search-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-btn {
+                width: 100%;
+            }
+            
+            .breach-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .json-data {
+                font-size: 0.8rem;
+            }
+
+            .popup-overlay {
+                align-items: flex-start;
+                padding: 10px;
+            }
+
+            .popup {
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                border-radius: 15px;
+                padding: 20px;
+            }
+            
+            .logout-popup {
+                padding: 20px;
+            }
+            
+            .logout-popup-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card-value {
+                font-size: 1.8rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+                word-break: break-word;
+            }
+            
+            .logo {
+                font-size: 1.2rem;
+            }
+            
+            .popup {
+                padding: 15px;
+            }
+            
+            .profile-pic-container {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .profile-pic-placeholder {
+                font-size: 1.5rem;
+            }
+            
+            .auth-section {
+                padding: 15px;
+            }
+            
+            .current-token {
+                font-size: 0.7rem;
+                padding: 8px;
+            }
+            
+            .token-actions {
+                flex-direction: column;
+            }
+            
+            .token-btn {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .notification {
+                max-width: 250px;
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+
+        .profile-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .profile-pic-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #9333ea, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-pic-container:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(147, 51, 234, 0.4);
+        }
+
+        .profile-pic {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-pic-placeholder {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .profile-upload input[type="file"] {
+            display: none;
+        }
+
+        .upload-btn {
+            background: rgba(147, 51, 234, 0.2);
+            border: 1px solid rgba(147, 51, 234, 0.5);
+            color: #c084fc;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-btn:hover {
+            background: rgba(147, 51, 234, 0.3);
+        }
+
+        .auth-section {
+            background: rgba(147, 51, 234, 0.1);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .auth-section h4 {
+            color: #c084fc;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .current-token {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 8px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #e4e4e7;
+            word-break: break-all;
+            margin-bottom: 15px;
+        }
+
+        .token-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .token-btn {
+            background: rgba(147, 51, 234, 0.2);
+            border: 1px solid rgba(147, 51, 234, 0.5);
+            color: #c084fc;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .token-btn:hover {
+            background: rgba(147, 51, 234, 0.3);
+        }
+
+        .token-btn.danger {
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+        }
+
+        .token-btn.danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="moving-grid"></div>
+    
+    <header class="header">
+        <div class="logo">OSINTKit</div>
+        <div class="hamburger" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item active">Dashboard</a>
+            <a href="subscription.html" class="nav-item">Subscription</a>
+            <a href="referral-leaderboard.html" class="nav-item">Leaderboard</a>
+            <a href="#" class="nav-item" onclick="openSettingsPopup()">Settings</a>
+        </nav>
+        <div class="user-section">
+            <div class="user-avatar"><i class="fa-solid fa-user-secret"></i></div>
+            <button class="logout-btn" onclick="openLogoutPopup()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-database"></i></div>
+                    <div class="card-title">Total Databases</div>
+                </div>
+                <div class="card-value">3,489</div>
+                <div class="card-description">Active data sources</div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-chart-bar"></i></div>
+                    <div class="card-title">Records Analyzed</div>
+                </div>
+                <div class="card-value">70,994,847,748</div>
+                <div class="card-description">Total records processed</div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-server"></i></div>
+                    <div class="card-title">API Status <span class="status-indicator"></span></div>
+                </div>
+                <div class="card-value">ONLINE</div>    
+                <div class="card-description">All systems operational</div>
+            </div>
+        </div>
+     <center>
+        <div class="search-section">
+            <div class="search-container">
+                <input type="text" class="search-box" id="searchInput" placeholder="Search a username, email, name, IP">
+                <button class="search-btn" id="searchBtn" onclick="performSearch()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </div>
+     </center>
+
+        <div id="dataResults" class="data-results">
+            <div class="results-header">
+                <h2 class="section-title">Search Results</h2>
+                <div class="results-actions">
+                    <button class="action-btn" onclick="copyAllData()">
+                        <i class="fas fa-copy"></i> Copy All
+                    </button>
+                    <button class="action-btn" onclick="exportAllData()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+            </div>
+            <div id="breachContainer" class="breach-container">
+                <!-- Search result containers will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <div class="activity-feed">
+            <h2 class="section-title">Recently Searched</h2>
+            <div class="activity-item">
+                <div><i class="fas fa-search"></i> Justin</div>
+                <div class="activity-time">9:02 PM</div>
+            </div>
+            <div class="activity-item">
+                <div><i class="fas fa-search"></i> Sga</div>
+                <div class="activity-time">8:26 PM</div>
+            </div>
+            <div class="activity-item">
+                <div><i class="fas fa-search"></i> Jeremy</div>
+                <div class="activity-time">8:25 PM</div>
+            </div>
+            <div class="activity-item">
+                <div><i class="fas fa-search"></i> Kanye</div>
+                <div class="activity-time">7:30 PM</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Settings Popup -->
+    <div id="settingsPopup" class="popup-overlay">
+        <div class="popup">
+            <button class="popup-close" onclick="closePopup('settingsPopup')">&times;</button>
+            <h2>Settings</h2>
+            
+            <!-- Profile Section -->
+            <div class="profile-upload">
+                <div class="profile-pic-container" onclick="document.getElementById('profilePic').click()">
+                    <img id="profileImage" class="profile-pic" style="display: none;" />
+                    <div id="profilePlaceholder" class="profile-pic-placeholder"><i class="fa-solid fa-user-secret"></i></div>
+                </div>
+                <input type="file" id="profilePic" accept="image/*" onchange="handleProfilePicUpload(event)">
+                <button class="upload-btn" onclick="document.getElementById('profilePic').click()">
+                    <i class="fas fa-camera"></i> Change Picture
+                </button>
+            </div>
+
+            <!-- Display Name Section -->
+            <h3 style="color: #c084fc; margin: 20px 0 10px 0;">Display Name</h3>
+            <input type="text" id="displayName" placeholder="Enter your display name" value="user2847283">
+            <button class="popup-btn" onclick="updateDisplayName()">
+                <i class="fas fa-save"></i> Update Name
+            </button>
+
+            <!-- Subscription Status Section -->
+            <h3 style="color: #c084fc; margin: 20px 0 10px 0;">Subscription Status</h3>
+            <div class="subscription-status">
+                <div>
+                    <i class="fas fa-crown"></i>
+                    <span class="status-value">One Year Subscription</span>
+                </div>
+                <div class="activated">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Activated on <span id="activationDate" class="status-value">January 15, 2023</span></span>
+                </div>
+                <div class="expiry">
+                    <i class="fas fa-clock"></i>
+                    <span>Expires on <span id="expiryDate" class="status-value">January 15, 2024</span></span>
+                </div>
+            </div>
+
+            <!-- Auth Token Section -->
+            <div class="auth-section">
+                <h4><i class="fas fa-key"></i> Authentication Key</h4>
+                <div class="current-token" id="currentToken">OSINT_abc123def456ghi789jkl012mno345pqr678stu</div>
+                <div class="token-actions">
+                    <button class="token-btn" onclick="copyCurrentToken()">
+                        <i class="fas fa-copy"></i> Copy Auth Key
+                    </button>
+                    <button class="token-btn danger" onclick="refreshAuthToken()">
+                        <i class="fas fa-sync-alt"></i> Generate New Auth Key
+                    </button>
+                </div>
+            </div>
+            <!-- for 1 year subs only -->
+             <div class="auth-section">
+                <h4><i class="fas fa-key"></i> API Key</h4>
+                <div class="current-token" id="ApiKey">https://osintkit.com/api/123</div>
+                <div class="token-actions">
+                    <button class="token-btn" onclick="copyCurrentApiKey()">
+                        <i class="fas fa-copy"></i> Copy API Key
+                    </button>
+                    <button class="token-btn danger" onclick="refreshApiKey()">
+                        <i class="fas fa-sync-alt"></i> Generate New API Key
+                    </button>
+                </div>
+            </div>
+             <h3 style="color: #c084fc; margin: 20px 0 10px 0;">Redeem Subscription</h3>
+            <input type="text" id="redeemToken" placeholder="Enter your subscription key">
+            <button class="popup-btn" onclick="redeemToken()">
+                <i class="fas fa-gift"></i> Redeem Key
+            </button>
+            
+            <h3 style="color: #c084fc; margin: 20px 0 10px 0;">Your Referral Link</h3>
+            <input type="text" id="referralLink" value="https://osintkit.com/ref/8492" readonly>
+            <button class="popup-btn" onclick="copyReferralLink()">
+                <i class="fas fa-link"></i> Copy Link
+            </button>
+            
+            <div class="referral-stats">
+                <div style="color: #a1a1aa; margin-bottom: 5px;">Total Referrals</div>
+                <div class="referral-count" id="referralCount">12</div>
+                <div style="color: #a1a1aa; font-size: 0.9rem;">People have used your link</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="NotificationContainer" class="notification-container"></div>
+
+    <!-- Logout Confirmation Popup -->
+    <div id="logoutPopup" class="popup-overlay" style="display: none;">
+        <div class="logout-popup">
+            <div class="card-icon" style="margin: 0 auto 15px; background: rgba(239, 68, 68, 0.3);">
+                <i class="fas fa-sign-out-alt" style="color: #fca5a5;"></i>
+            </div>
+            <h2>Confirm Logout</h2>
+            <p>Are you sure you want to log out of your account?</p>
+            <div class="logout-popup-buttons">
+                <button class="logout-cancel-btn" onclick="closePopup('logoutPopup')">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="logout-confirm-btn" onclick="confirmLogout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let animationsInitialized = false;
+        let allBreachData = [];
+        let notificationQueue = [];
+        let isNotificationShowing = false;
+
+        // Sample JSON data for search results
+        const sampleData = [
+            {
+                "database": "Jack",
+                "data_types": ["email", "password_hash", "username", "personal_info"]
+            },
+            {
+                "database": "Twitter",
+                "data_types": ["email", "username", "profile_data", "location"]
+            },
+            {
+                "database": "Food Place",
+                "data_types": ["email", "payment_info", "addresses", "phone"]
+            }
+        ];
+
+        // Notification system
+        function showNotification(message, isError = false) {
+            const notificationId = Date.now();
+            const icon = isError ? 'fa-exclamation-circle' : 'fa-check-circle';
+            notificationQueue.push({
+                id: notificationId,
+                message: `<i class="fas ${icon}"></i> ${message}`,
+                isError: isError
+            });
+            
+            processNotificationQueue();
+        }
+
+        function processNotificationQueue() {
+            if (isNotificationShowing || notificationQueue.length === 0) return;
+            
+            isNotificationShowing = true;
+            const notificationData = notificationQueue.shift();
+            const notificationContainer = document.getElementById('NotificationContainer');
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${notificationData.isError ? 'error' : 'success'}`;
+            notification.innerHTML = notificationData.message;
+            notification.dataset.id = notificationData.id;
+            
+            // Add click handler to dismiss notification
+            notification.addEventListener('click', function() {
+                clearTimeout(notification.dataset.timeoutId);
+                notification.classList.remove('show');
+                notification.classList.add('hide');
+                
+                setTimeout(() => {
+                    notification.remove();
+                    isNotificationShowing = false;
+                    processNotificationQueue();
+                }, 300);
+            });
+            
+            notificationContainer.appendChild(notification);
+            
+            // Trigger the show animation
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            // Hide after 3 seconds
+            const timeoutId = setTimeout(() => {
+                notification.classList.remove('show');
+                notification.classList.add('hide');
+                
+                // Remove after animation completes
+                setTimeout(() => {
+                    notification.remove();
+                    isNotificationShowing = false;
+                    processNotificationQueue();
+                }, 300);
+            }, 3000);
+            
+            // Store timeout ID so we can clear it if clicked
+            notification.dataset.timeoutId = timeoutId;
+        }
+
+        // Logout functions
+        function openLogoutPopup() {
+            document.getElementById('logoutPopup').style.display = 'flex';
+        }
+
+        function confirmLogout() {
+            showNotification('<i class="fas fa-sign-out-alt"></i> Logging out...');
+            setTimeout(() => {
+                window.location.href = 'homepage.html';
+            }, 1000);
+        }
+
+        function performSearch() {
+            const searchBtn = document.getElementById('searchBtn');
+            const searchInput = document.getElementById('searchInput').value;
+            
+            if (!searchInput.trim()) {
+                showNotification('<i class="fas fa-exclamation-circle"></i> Please enter a search term', true);
+                return;
+            }
+
+            searchBtn.disabled = true;
+            searchBtn.innerHTML = '<span class="loading-spinner"></span> Retrieving Data...';
+
+            setTimeout(() => {
+                displaySearchResults();
+                searchBtn.disabled = false;
+                searchBtn.innerHTML = '<i class="fas fa-search"></i> Search';
+            }, 3000);
+        }
+
+        function displaySearchResults() {
+            const dataResults = document.getElementById('dataResults');
+            const breachContainer = document.getElementById('breachContainer');
+            
+            breachContainer.innerHTML = '';
+            allBreachData = [];
+            
+            sampleData.forEach((data, index) => {
+                allBreachData.push(data);
+                
+                const resultCard = document.createElement('div');
+                resultCard.className = 'breach-card';
+                resultCard.style.animationDelay = `${index * 0.2}s`;
+                
+                resultCard.innerHTML = `
+                    <div class="breach-title">${data.database}</div>
+                    <div class="json-data">${JSON.stringify(data, null, 2)}</div>
+                `;
+                
+                breachContainer.appendChild(resultCard);
+            });
+            
+            dataResults.style.display = 'block';
+            dataResults.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyAllData() {
+            if (allBreachData.length === 0) {
+                showNotification('<i class="fas fa-exclamation-circle"></i> No data to copy', true);
+                return;
+            }
+            
+            const allDataText = JSON.stringify(allBreachData, null, 2);
+            
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(allDataText).then(() => {
+                    showNotification('<i class="fas fa-check-circle"></i> All data copied to clipboard!');
+                });
+            } else {
+                const textArea = document.createElement('textarea');
+                textArea.value = allDataText;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                try {
+                    document.execCommand('copy');
+                    showNotification('<i class="fas fa-check-circle"></i> All data copied to clipboard!');
+                } catch (err) {
+                    showNotification('<i class="fas fa-exclamation-circle"></i> Failed to copy data to clipboard!', true);
+                }
+                
+                document.body.removeChild(textArea);
+            }
+        }
+
+        function exportAllData() {
+            if (allBreachData.length === 0) {
+                showNotification('<i class="fas fa-exclamation-circle"></i> No data to export', true);
+                return;
+            }
+            
+            const dataStr = JSON.stringify(allBreachData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = 'breach_data_export.json';
+            link.click();
+            
+            showNotification('<i class="fas fa-check-circle"></i> Data exported successfully!');
+        }
+        
+        function toggleMenu() {
+            const hamburger = document.querySelector('.hamburger');
+            const navMenu = document.querySelector('.nav-menu');
+            
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        }
+
+        function openSettingsPopup() {
+            document.getElementById('settingsPopup').style.display = 'flex';
+            const count = Math.floor(Math.random() * 20) + 10;
+            document.getElementById('referralCount').textContent = count;
+            
+            // Generate random activation date (within last year)
+            const activationDate = new Date();
+            activationDate.setMonth(activationDate.getMonth() - Math.floor(Math.random() * 12));
+            activationDate.setDate(Math.floor(Math.random() * 28) + 1);
+            document.getElementById('activationDate').textContent = activationDate.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            // Set expiry date 1 year after activation
+            const expiryDate = new Date(activationDate);
+            expiryDate.setFullYear(expiryDate.getFullYear() + 1);
+            document.getElementById('expiryDate').textContent = expiryDate.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function closePopup(popupId) {
+            document.getElementById(popupId).style.display = 'none';
+        }
+
+        function redeemToken() {
+            const token = document.getElementById('redeemToken').value;
+            if (token) {
+                showNotification('<i class="fas fa-check-circle"></i> Token redemption successful! Your subscription has been updated.');
+                closePopup('settingsPopup');
+            } else {
+                showNotification('<i class="fas fa-exclamation-circle"></i> Please enter a valid token.', true);
+            }
+        }
+
+        function copyReferralLink() {
+            const referralLink = document.getElementById('referralLink');
+            referralLink.select();
+            document.execCommand('copy');
+            showNotification('<i class="fas fa-check-circle"></i> Copied to clipboard!');
+        }
+
+        function copyCurrentToken() {
+            const tokenElement = document.getElementById('currentToken');
+            const range = document.createRange();
+            range.selectNode(tokenElement);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            document.execCommand('copy');
+            window.getSelection().removeAllRanges();
+            showNotification('<i class="fas fa-check-circle"></i> Auth Key copied to clipboard!');
+        }
+
+        function copyCurrentApiKey() {
+            const tokenElement = document.getElementById('ApiKey');
+            const range = document.createRange();
+            range.selectNode(tokenElement);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            document.execCommand('copy');
+            window.getSelection().removeAllRanges();
+            showNotification('<i class="fas fa-check-circle"></i> API Key copied to clipboard!');
+        }
+
+        function refreshAuthToken() {
+            showNotification('<i class="fas fa-sync-alt"></i> Generating new auth key...');
+            setTimeout(() => {
+                // Generate a random token
+                const newToken = 'OSINT_' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+                document.getElementById('currentToken').textContent = newToken;
+                showNotification('<i class="fas fa-check-circle"></i> New auth key generated!');
+            }, 1000);
+        }
+
+        function refreshApiKey() {
+            showNotification('<i class="fas fa-sync-alt"></i> Generating new API key...');
+            setTimeout(() => {
+                // Generate a random API key URL
+                const newApiKey = 'https://osintkit.com/api/' + Math.random().toString(36).substring(2, 10);
+                document.getElementById('ApiKey').textContent = newApiKey;
+                showNotification('<i class="fas fa-check-circle"></i> New API key generated!');
+            }, 1000);
+        }
+
+        function handleProfilePicUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const profileImage = document.getElementById('profileImage');
+                    const profilePlaceholder = document.getElementById('profilePlaceholder');
+                    
+                    profileImage.src = e.target.result;
+                    profileImage.style.display = 'block';
+                    profilePlaceholder.style.display = 'none';
+                    
+                    const headerAvatar = document.querySelector('.user-avatar');
+                    headerAvatar.style.backgroundImage = `url(${e.target.result})`;
+                    headerAvatar.style.backgroundSize = 'cover';
+                    headerAvatar.textContent = '';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateDisplayName() {
+            const displayName = document.getElementById('displayName').value;
+            if (displayName.trim()) {
+                showNotification('<i class="fas fa-check-circle"></i> Display name updated!');
+            } else {
+                showNotification('<i class="fas fa-exclamation-circle"></i> Please enter a valid display name', true);
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            const popups = document.querySelectorAll('.popup-overlay');
+            popups.forEach(popup => {
+                if (e.target === popup) {
+                    popup.style.display = 'none';
+                }
+            });
+        });
+
+        document.addEventListener('click', function(e) {
+            const hamburger = document.querySelector('.hamburger');
+            const navMenu = document.querySelector('.nav-menu');
+            
+            if (!hamburger.contains(e.target) && !navMenu.contains(e.target)) {
+                hamburger.classList.remove('active');
+                navMenu.classList.remove('active');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!animationsInitialized) {
+                const cards = document.querySelectorAll('.card, .tool-card');
+                cards.forEach((card, index) => {
+                    card.style.animationDelay = `${index * 0.1}s`;
+                });
+                animationsInitialized = true;
+            }
+        });
+
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+    </script>
+</body>
+</html>
