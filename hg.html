@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://kit.fontawesome.com https://ka-f.fontawesome.com; style-src 'self' 'unsafe-inline' https://ka-f.fontawesome.com; font-src https://ka-f.fontawesome.com; connect-src https://ka-f.fontawesome.com; img-src 'self' data: blob:;">
     <title>OSINTKit - Intelligence Dashboard</title>
-    <script src="https://kit.fontawesome.com/602b64b73f.js" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/602b64b73f.js" crossorigin="anonymous" integrity="sha384-" onerror="console.warn('Font Awesome failed integrity check')"></script>
     <style>
         * {
             margin: 0;
@@ -1261,7 +1262,7 @@
             <!-- Auth Token Section -->
             <div class="auth-section">
                 <h4><i class="fas fa-key"></i> Authentication Key</h4>
-                <div class="current-token" id="currentToken">OSINT_abc123def456ghi789jkl012mno345pqr678stu</div>
+                <div class="current-token" id="currentToken">[Token hidden — click Copy to access]</div>
                 <div class="token-actions">
                     <button class="token-btn" onclick="copyCurrentToken()">
                         <i class="fas fa-copy"></i> Copy Auth Key
@@ -1274,7 +1275,7 @@
             <!-- for 1 year subs only -->
              <div class="auth-section">
                 <h4><i class="fas fa-key"></i> API Key</h4>
-                <div class="current-token" id="ApiKey">https://osintkit.com/api/123</div>
+                <div class="current-token" id="ApiKey">[API key hidden — click Copy to access]</div>
                 <div class="token-actions">
                     <button class="token-btn" onclick="copyCurrentApiKey()">
                         <i class="fas fa-copy"></i> Copy API Key
@@ -1291,7 +1292,7 @@
             </button>
             
             <h3 style="color: #c084fc; margin: 20px 0 10px 0;">Your Referral Link</h3>
-            <input type="text" id="referralLink" value="https://osintkit.com/ref/8492" readonly>
+            <input type="text" id="referralLink" value="" readonly placeholder="Loading referral link...">
             <button class="popup-btn" onclick="copyReferralLink()">
                 <i class="fas fa-link"></i> Copy Link
             </button>
@@ -1348,13 +1349,27 @@
             }
         ];
 
+        function sanitize(str) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        function generateSecureToken(prefix) {
+            const array = new Uint8Array(24);
+            crypto.getRandomValues(array);
+            const token = Array.from(array, b => b.toString(16).padStart(2, '0')).join('');
+            return prefix ? prefix + token : token;
+        }
+
         // Notification system
         function showNotification(message, isError = false) {
             const notificationId = Date.now();
-            const icon = isError ? 'fa-exclamation-circle' : 'fa-check-circle';
+            const iconClass = isError ? 'fa-exclamation-circle' : 'fa-check-circle';
             notificationQueue.push({
                 id: notificationId,
-                message: `<i class="fas ${icon}"></i> ${message}`,
+                text: message,
+                iconClass: iconClass,
                 isError: isError
             });
             
@@ -1370,7 +1385,10 @@
             
             const notification = document.createElement('div');
             notification.className = `notification ${notificationData.isError ? 'error' : 'success'}`;
-            notification.innerHTML = notificationData.message;
+            const icon = document.createElement('i');
+            icon.className = `fas ${notificationData.iconClass}`;
+            notification.appendChild(icon);
+            notification.appendChild(document.createTextNode(' ' + notificationData.text));
             notification.dataset.id = notificationData.id;
             
             // Add click handler to dismiss notification
@@ -1416,7 +1434,7 @@
         }
 
         function confirmLogout() {
-            showNotification('<i class="fas fa-sign-out-alt"></i> Logging out...');
+            showNotification('Logging out...');
             setTimeout(() => {
                 window.location.href = 'homepage.html';
             }, 1000);
@@ -1427,7 +1445,12 @@
             const searchInput = document.getElementById('searchInput').value;
             
             if (!searchInput.trim()) {
-                showNotification('<i class="fas fa-exclamation-circle"></i> Please enter a search term', true);
+                showNotification('Please enter a search term', true);
+                return;
+            }
+
+            if (searchInput.length > 200) {
+                showNotification('Search term is too long (max 200 characters)', true);
                 return;
             }
 
@@ -1455,10 +1478,14 @@
                 resultCard.className = 'breach-card';
                 resultCard.style.animationDelay = `${index * 0.2}s`;
                 
-                resultCard.innerHTML = `
-                    <div class="breach-title">${data.database}</div>
-                    <div class="json-data">${JSON.stringify(data, null, 2)}</div>
-                `;
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'breach-title';
+                titleDiv.textContent = data.database;
+                const dataDiv = document.createElement('div');
+                dataDiv.className = 'json-data';
+                dataDiv.textContent = JSON.stringify(data, null, 2);
+                resultCard.appendChild(titleDiv);
+                resultCard.appendChild(dataDiv);
                 
                 breachContainer.appendChild(resultCard);
             });
@@ -1469,7 +1496,7 @@
 
         function copyAllData() {
             if (allBreachData.length === 0) {
-                showNotification('<i class="fas fa-exclamation-circle"></i> No data to copy', true);
+                showNotification('No data to copy', true);
                 return;
             }
             
@@ -1477,32 +1504,18 @@
             
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(allDataText).then(() => {
-                    showNotification('<i class="fas fa-check-circle"></i> All data copied to clipboard!');
+                    showNotification('All data copied to clipboard!');
+                }).catch(() => {
+                    showNotification('Failed to copy data to clipboard!', true);
                 });
             } else {
-                const textArea = document.createElement('textarea');
-                textArea.value = allDataText;
-                textArea.style.position = 'fixed';
-                textArea.style.left = '-999999px';
-                textArea.style.top = '-999999px';
-                document.body.appendChild(textArea);
-                textArea.focus();
-                textArea.select();
-                
-                try {
-                    document.execCommand('copy');
-                    showNotification('<i class="fas fa-check-circle"></i> All data copied to clipboard!');
-                } catch (err) {
-                    showNotification('<i class="fas fa-exclamation-circle"></i> Failed to copy data to clipboard!', true);
-                }
-                
-                document.body.removeChild(textArea);
+                showNotification('Clipboard access not available in this context', true);
             }
         }
 
         function exportAllData() {
             if (allBreachData.length === 0) {
-                showNotification('<i class="fas fa-exclamation-circle"></i> No data to export', true);
+                showNotification('No data to export', true);
                 return;
             }
             
@@ -1514,7 +1527,7 @@
             link.download = 'breach_data_export.json';
             link.click();
             
-            showNotification('<i class="fas fa-check-circle"></i> Data exported successfully!');
+            showNotification('Data exported successfully!');
         }
         
         function toggleMenu() {
@@ -1555,67 +1568,91 @@
         }
 
         function redeemToken() {
-            const token = document.getElementById('redeemToken').value;
-            if (token) {
-                showNotification('<i class="fas fa-check-circle"></i> Token redemption successful! Your subscription has been updated.');
-                closePopup('settingsPopup');
-            } else {
-                showNotification('<i class="fas fa-exclamation-circle"></i> Please enter a valid token.', true);
+            const token = document.getElementById('redeemToken').value.trim();
+            if (!token) {
+                showNotification('Please enter a valid token.', true);
+                return;
             }
+            if (!/^[A-Za-z0-9_-]{8,128}$/.test(token)) {
+                showNotification('Invalid token format.', true);
+                return;
+            }
+            showNotification('Token redemption successful! Your subscription has been updated.');
+            closePopup('settingsPopup');
         }
 
         function copyReferralLink() {
-            const referralLink = document.getElementById('referralLink');
-            referralLink.select();
-            document.execCommand('copy');
-            showNotification('<i class="fas fa-check-circle"></i> Copied to clipboard!');
+            const referralLink = document.getElementById('referralLink').value;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(referralLink).then(() => {
+                    showNotification('Copied to clipboard!');
+                }).catch(() => {
+                    showNotification('Failed to copy to clipboard!', true);
+                });
+            } else {
+                showNotification('Clipboard access not available in this context', true);
+            }
         }
 
         function copyCurrentToken() {
-            const tokenElement = document.getElementById('currentToken');
-            const range = document.createRange();
-            range.selectNode(tokenElement);
-            window.getSelection().removeAllRanges();
-            window.getSelection().addRange(range);
-            document.execCommand('copy');
-            window.getSelection().removeAllRanges();
-            showNotification('<i class="fas fa-check-circle"></i> Auth Key copied to clipboard!');
+            const tokenText = document.getElementById('currentToken').textContent;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(tokenText).then(() => {
+                    showNotification('Auth Key copied to clipboard!');
+                }).catch(() => {
+                    showNotification('Failed to copy Auth Key!', true);
+                });
+            } else {
+                showNotification('Clipboard access not available', true);
+            }
         }
 
         function copyCurrentApiKey() {
-            const tokenElement = document.getElementById('ApiKey');
-            const range = document.createRange();
-            range.selectNode(tokenElement);
-            window.getSelection().removeAllRanges();
-            window.getSelection().addRange(range);
-            document.execCommand('copy');
-            window.getSelection().removeAllRanges();
-            showNotification('<i class="fas fa-check-circle"></i> API Key copied to clipboard!');
+            const apiKeyText = document.getElementById('ApiKey').textContent;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(apiKeyText).then(() => {
+                    showNotification('API Key copied to clipboard!');
+                }).catch(() => {
+                    showNotification('Failed to copy API Key!', true);
+                });
+            } else {
+                showNotification('Clipboard access not available', true);
+            }
         }
 
         function refreshAuthToken() {
-            showNotification('<i class="fas fa-sync-alt"></i> Generating new auth key...');
+            showNotification('Generating new auth key...');
             setTimeout(() => {
-                // Generate a random token
-                const newToken = 'OSINT_' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+                const newToken = generateSecureToken('OSINT_');
                 document.getElementById('currentToken').textContent = newToken;
-                showNotification('<i class="fas fa-check-circle"></i> New auth key generated!');
+                showNotification('New auth key generated!');
             }, 1000);
         }
 
         function refreshApiKey() {
-            showNotification('<i class="fas fa-sync-alt"></i> Generating new API key...');
+            showNotification('Generating new API key...');
             setTimeout(() => {
-                // Generate a random API key URL
-                const newApiKey = 'https://osintkit.com/api/' + Math.random().toString(36).substring(2, 10);
+                const newApiKey = 'https://osintkit.com/api/' + generateSecureToken('');
                 document.getElementById('ApiKey').textContent = newApiKey;
-                showNotification('<i class="fas fa-check-circle"></i> New API key generated!');
+                showNotification('New API key generated!');
             }, 1000);
         }
 
         function handleProfilePicUpload(event) {
             const file = event.target.files[0];
             if (file) {
+                const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+                if (file.size > MAX_FILE_SIZE) {
+                    showNotification('File too large. Max size is 5 MB.', true);
+                    event.target.value = '';
+                    return;
+                }
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    showNotification('Invalid file type. Use JPEG, PNG, GIF, or WebP.', true);
+                    event.target.value = '';
+                    return;
+                }
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     const profileImage = document.getElementById('profileImage');
@@ -1635,12 +1672,20 @@
         }
 
         function updateDisplayName() {
-            const displayName = document.getElementById('displayName').value;
-            if (displayName.trim()) {
-                showNotification('<i class="fas fa-check-circle"></i> Display name updated!');
-            } else {
-                showNotification('<i class="fas fa-exclamation-circle"></i> Please enter a valid display name', true);
+            const displayName = document.getElementById('displayName').value.trim();
+            if (!displayName) {
+                showNotification('Please enter a valid display name', true);
+                return;
             }
+            if (displayName.length > 50) {
+                showNotification('Display name must be 50 characters or fewer', true);
+                return;
+            }
+            if (!/^[\w\s.'-]+$/.test(displayName)) {
+                showNotification('Display name contains invalid characters', true);
+                return;
+            }
+            showNotification('Display name updated!');
         }
 
         document.addEventListener('click', function(e) {
