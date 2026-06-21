@@ -6,10 +6,74 @@
     <title>OSINTKit - Intelligence Dashboard</title>
     <script src="https://kit.fontawesome.com/602b64b73f.js" crossorigin="anonymous"></script>
     <style>
+        /* ===== Shared Utility Styles ===== */
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+
+        /* Shared transition used across most interactive elements */
+        .transition-base {
+            transition: all 0.3s ease;
+        }
+
+        /* Dark glass-panel: semi-transparent bg, purple border, rounded, blurred backdrop */
+        .glass-panel {
+            background: rgba(30, 30, 30, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 15px;
+        }
+
+        /* Purple gradient fill (buttons, icons, avatars) */
+        .purple-gradient {
+            background: linear-gradient(45deg, #9333ea, #7c3aed);
+        }
+
+        /* Purple-tinted info section */
+        .purple-tinted-section {
+            background: rgba(147, 51, 234, 0.1);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        /* Flex row centered with gap */
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Flex row aligned with small gap (buttons, inline items) */
+        .flex-row-gap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Shared purple outline button base */
+        .btn-purple-outline {
+            background: rgba(147, 51, 234, 0.2);
+            border: 1px solid rgba(147, 51, 234, 0.5);
+            color: #c084fc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-purple-outline:hover {
+            background: rgba(147, 51, 234, 0.3);
+        }
+
+        /* Hover lift animation */
+        .hover-lift:hover {
+            transform: translateY(-2px);
         }
 
         body {
@@ -178,10 +242,6 @@
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: linear-gradient(45deg, #9333ea, #7c3aed);
-            display: flex;
-            align-items: center;
-            justify-content: center;
             font-weight: bold;
             transition: all 0.3s ease;
         }
@@ -250,10 +310,6 @@
         }
 
         .card {
-            background: rgba(30, 30, 30, 0.9);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(147, 51, 234, 0.3);
-            border-radius: 15px;
             padding: 25px;
             transition: all 0.3s ease;
             animation: slideInFromLeft 0.6s ease-out;
@@ -275,10 +331,6 @@
             width: 50px;
             height: 50px;
             border-radius: 10px;
-            background: linear-gradient(45deg, #9333ea, #7c3aed);
-            display: flex;
-            align-items: center;
-            justify-content: center;
             margin-right: 15px;
             font-size: 1.5rem;
             transition: all 0.3s ease;
@@ -325,9 +377,6 @@
         }
 
         .tool-card {
-            background: rgba(30, 30, 30, 0.9);
-            border: 1px solid rgba(147, 51, 234, 0.3);
-            border-radius: 15px;
             padding: 20px;
             text-align: center;
             cursor: pointer;
@@ -370,21 +419,13 @@
             padding: 8px 16px;
             border-radius: 8px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
 
         .logout-btn:hover {
             background: rgba(239, 68, 68, 0.3);
-            transform: translateY(-2px);
         }
 
         .activity-feed {
-            background: rgba(30, 30, 30, 0.9);
-            border: 1px solid rgba(147, 51, 234, 0.3);
-            border-radius: 15px;
             padding: 25px;
             margin-top: 30px;
             animation: slideInFromLeft 0.6s ease-out 0.6s both;
@@ -439,8 +480,6 @@
             word-break: break-word;
             cursor: pointer;
             backdrop-filter: blur(20px);
-            display: flex;
-            align-items: center;
             gap: 10px;
         }
 
@@ -465,13 +504,11 @@
         /* Logout Popup Styles */
         .logout-popup {
             background: rgba(30, 30, 30, 0.95);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            border-radius: 15px;
+            border-color: rgba(239, 68, 68, 0.3);
             padding: 25px;
             max-width: 400px;
             width: 90%;
             text-align: center;
-            backdrop-filter: blur(20px);
             box-shadow: 0 10px 30px rgba(239, 68, 68, 0.2);
             position: fixed;
             top: 50%;
@@ -503,18 +540,11 @@
             border: 1px solid rgba(239, 68, 68, 0.5);
             color: #fca5a5;
             padding: 10px 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
             font-size: 14px;
         }
 
         .logout-confirm-btn:hover {
             background: rgba(239, 68, 68, 0.3);
-            transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
         }
 
@@ -522,19 +552,12 @@
             background: rgba(30, 30, 30, 0.5);
             border: 1px solid rgba(147, 51, 234, 0.5);
             padding: 10px 15px;
-            border-radius: 8px;
             color: #c084fc;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
             font-size: 14px;
         }
 
         .logout-cancel-btn:hover {
             background: rgba(147, 51, 234, 0.2);
-            transform: translateY(-2px);
         }
 
         /* Popup Styles */
@@ -556,7 +579,6 @@
 
         .popup {
             background: rgba(30, 30, 30, 0.95);
-            border: 1px solid rgba(147, 51, 234, 0.3);
             border-radius: 20px;
             padding: 30px;
             max-width: 500px;
@@ -609,7 +631,6 @@
         }
 
         .popup-btn {
-            background: linear-gradient(45deg, #9333ea, #7c3aed);
             border: none;
             padding: 12px 25px;
             border-radius: 8px;
@@ -617,22 +638,13 @@
             cursor: pointer;
             transition: all 0.3s ease;
             margin-right: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
         }
 
         .popup-btn:hover {
-            transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(147, 51, 234, 0.4);
         }
 
         .referral-stats {
-            background: rgba(147, 51, 234, 0.1);
-            border: 1px solid rgba(147, 51, 234, 0.3);
-            border-radius: 10px;
-            padding: 15px;
             margin: 15px 0;
             text-align: center;
         }
@@ -653,7 +665,6 @@
 
         .search-btn {
             padding: 15px 25px;
-            background: linear-gradient(45deg, #9333ea, #7c3aed);
             border: none;
             border-radius: 15px;
             color: white;
@@ -663,14 +674,9 @@
             transition: all 0.3s ease;
             white-space: nowrap;
             min-width: 120px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
         }
 
         .search-btn:hover {
-            transform: translateY(-2px);
             box-shadow: 0 10px 30px rgba(147, 51, 234, 0.4);
         }
 
@@ -716,20 +722,10 @@
 
         .action-btn {
             padding: 8px 16px;
-            background: rgba(147, 51, 234, 0.2);
-            border: 1px solid rgba(147, 51, 234, 0.5);
-            border-radius: 8px;
-            color: #c084fc;
             font-size: 14px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
 
         .action-btn:hover {
-            background: rgba(147, 51, 234, 0.3);
             transform: translateY(-1px);
         }
 
@@ -741,10 +737,6 @@
         }
 
         .breach-card {
-            background: rgba(30, 30, 30, 0.9);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(147, 51, 234, 0.3);
-            border-radius: 15px;
             padding: 20px;
             transition: all 0.3s ease;
             animation: fadeIn 0.6s ease-out;
@@ -780,10 +772,6 @@
 
         /* Subscription Status Styles */
         .subscription-status {
-            background: rgba(147, 51, 234, 0.1);
-            border: 1px solid rgba(147, 51, 234, 0.3);
-            border-radius: 10px;
-            padding: 15px;
             margin-bottom: 20px;
         }
 
@@ -1002,10 +990,6 @@
             width: 80px;
             height: 80px;
             border-radius: 50%;
-            background: linear-gradient(45deg, #9333ea, #7c3aed);
-            display: flex;
-            align-items: center;
-            justify-content: center;
             margin-bottom: 15px;
             overflow: hidden;
             cursor: pointer;
@@ -1034,27 +1018,11 @@
         }
 
         .upload-btn {
-            background: rgba(147, 51, 234, 0.2);
-            border: 1px solid rgba(147, 51, 234, 0.5);
-            color: #c084fc;
             padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
             font-size: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .upload-btn:hover {
-            background: rgba(147, 51, 234, 0.3);
         }
 
         .auth-section {
-            background: rgba(147, 51, 234, 0.1);
-            border: 1px solid rgba(147, 51, 234, 0.3);
-            border-radius: 10px;
             padding: 20px;
             margin: 20px 0;
         }
@@ -1087,21 +1055,8 @@
         }
 
         .token-btn {
-            background: rgba(147, 51, 234, 0.2);
-            border: 1px solid rgba(147, 51, 234, 0.5);
-            color: #c084fc;
             padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
             font-size: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .token-btn:hover {
-            background: rgba(147, 51, 234, 0.3);
         }
 
         .token-btn.danger {
@@ -1131,8 +1086,8 @@
             <a href="#" class="nav-item" onclick="openSettingsPopup()">Settings</a>
         </nav>
         <div class="user-section">
-            <div class="user-avatar"><i class="fa-solid fa-user-secret"></i></div>
-            <button class="logout-btn" onclick="openLogoutPopup()">
+            <div class="user-avatar purple-gradient flex-center"><i class="fa-solid fa-user-secret"></i></div>
+            <button class="logout-btn flex-row-gap hover-lift" onclick="openLogoutPopup()">
                 <i class="fas fa-sign-out-alt"></i> Logout
             </button>
         </div>
@@ -1140,27 +1095,27 @@
 
     <main class="main-content">
         <div class="dashboard-grid">
-            <div class="card">
+            <div class="card glass-panel">
                 <div class="card-header">
-                    <div class="card-icon"><i class="fas fa-database"></i></div>
+                    <div class="card-icon purple-gradient flex-center"><i class="fas fa-database"></i></div>
                     <div class="card-title">Total Databases</div>
                 </div>
                 <div class="card-value">3,489</div>
                 <div class="card-description">Active data sources</div>
             </div>
 
-            <div class="card">
+            <div class="card glass-panel">
                 <div class="card-header">
-                    <div class="card-icon"><i class="fas fa-chart-bar"></i></div>
+                    <div class="card-icon purple-gradient flex-center"><i class="fas fa-chart-bar"></i></div>
                     <div class="card-title">Records Analyzed</div>
                 </div>
                 <div class="card-value">70,994,847,748</div>
                 <div class="card-description">Total records processed</div>
             </div>
 
-            <div class="card">
+            <div class="card glass-panel">
                 <div class="card-header">
-                    <div class="card-icon"><i class="fas fa-server"></i></div>
+                    <div class="card-icon purple-gradient flex-center"><i class="fas fa-server"></i></div>
                     <div class="card-title">API Status <span class="status-indicator"></span></div>
                 </div>
                 <div class="card-value">ONLINE</div>    
@@ -1171,7 +1126,7 @@
         <div class="search-section">
             <div class="search-container">
                 <input type="text" class="search-box" id="searchInput" placeholder="Search a username, email, name, IP">
-                <button class="search-btn" id="searchBtn" onclick="performSearch()">
+                <button class="search-btn purple-gradient flex-center flex-row-gap hover-lift" id="searchBtn" onclick="performSearch()">
                     <i class="fas fa-search"></i> Search
                 </button>
             </div>
@@ -1182,10 +1137,10 @@
             <div class="results-header">
                 <h2 class="section-title">Search Results</h2>
                 <div class="results-actions">
-                    <button class="action-btn" onclick="copyAllData()">
+                    <button class="action-btn btn-purple-outline" onclick="copyAllData()">
                         <i class="fas fa-copy"></i> Copy All
                     </button>
-                    <button class="action-btn" onclick="exportAllData()">
+                    <button class="action-btn btn-purple-outline" onclick="exportAllData()">
                         <i class="fas fa-download"></i> Export
                     </button>
                 </div>
@@ -1195,7 +1150,7 @@
             </div>
         </div>
 
-        <div class="activity-feed">
+        <div class="activity-feed glass-panel">
             <h2 class="section-title">Recently Searched</h2>
             <div class="activity-item">
                 <div><i class="fas fa-search"></i> Justin</div>
@@ -1218,18 +1173,18 @@
 
     <!-- Settings Popup -->
     <div id="settingsPopup" class="popup-overlay">
-        <div class="popup">
-            <button class="popup-close" onclick="closePopup('settingsPopup')">&times;</button>
+        <div class="popup glass-panel">
+            <button class="popup-close transition-base" onclick="closePopup('settingsPopup')">&times;</button>
             <h2>Settings</h2>
             
             <!-- Profile Section -->
             <div class="profile-upload">
-                <div class="profile-pic-container" onclick="document.getElementById('profilePic').click()">
+                <div class="profile-pic-container purple-gradient flex-center" onclick="document.getElementById('profilePic').click()">
                     <img id="profileImage" class="profile-pic" style="display: none;" />
                     <div id="profilePlaceholder" class="profile-pic-placeholder"><i class="fa-solid fa-user-secret"></i></div>
                 </div>
                 <input type="file" id="profilePic" accept="image/*" onchange="handleProfilePicUpload(event)">
-                <button class="upload-btn" onclick="document.getElementById('profilePic').click()">
+                <button class="upload-btn btn-purple-outline" onclick="document.getElementById('profilePic').click()">
                     <i class="fas fa-camera"></i> Change Picture
                 </button>
             </div>
@@ -1237,13 +1192,13 @@
             <!-- Display Name Section -->
             <h3 style="color: #c084fc; margin: 20px 0 10px 0;">Display Name</h3>
             <input type="text" id="displayName" placeholder="Enter your display name" value="user2847283">
-            <button class="popup-btn" onclick="updateDisplayName()">
+            <button class="popup-btn purple-gradient flex-center flex-row-gap hover-lift" onclick="updateDisplayName()">
                 <i class="fas fa-save"></i> Update Name
             </button>
 
             <!-- Subscription Status Section -->
             <h3 style="color: #c084fc; margin: 20px 0 10px 0;">Subscription Status</h3>
-            <div class="subscription-status">
+            <div class="subscription-status purple-tinted-section">
                 <div>
                     <i class="fas fa-crown"></i>
                     <span class="status-value">One Year Subscription</span>
@@ -1259,44 +1214,44 @@
             </div>
 
             <!-- Auth Token Section -->
-            <div class="auth-section">
+            <div class="auth-section purple-tinted-section">
                 <h4><i class="fas fa-key"></i> Authentication Key</h4>
                 <div class="current-token" id="currentToken">OSINT_abc123def456ghi789jkl012mno345pqr678stu</div>
                 <div class="token-actions">
-                    <button class="token-btn" onclick="copyCurrentToken()">
+                    <button class="token-btn btn-purple-outline" onclick="copyCurrentToken()">
                         <i class="fas fa-copy"></i> Copy Auth Key
                     </button>
-                    <button class="token-btn danger" onclick="refreshAuthToken()">
+                    <button class="token-btn btn-purple-outline danger" onclick="refreshAuthToken()">
                         <i class="fas fa-sync-alt"></i> Generate New Auth Key
                     </button>
                 </div>
             </div>
             <!-- for 1 year subs only -->
-             <div class="auth-section">
+             <div class="auth-section purple-tinted-section">
                 <h4><i class="fas fa-key"></i> API Key</h4>
                 <div class="current-token" id="ApiKey">https://osintkit.com/api/123</div>
                 <div class="token-actions">
-                    <button class="token-btn" onclick="copyCurrentApiKey()">
+                    <button class="token-btn btn-purple-outline" onclick="copyCurrentApiKey()">
                         <i class="fas fa-copy"></i> Copy API Key
                     </button>
-                    <button class="token-btn danger" onclick="refreshApiKey()">
+                    <button class="token-btn btn-purple-outline danger" onclick="refreshApiKey()">
                         <i class="fas fa-sync-alt"></i> Generate New API Key
                     </button>
                 </div>
             </div>
              <h3 style="color: #c084fc; margin: 20px 0 10px 0;">Redeem Subscription</h3>
             <input type="text" id="redeemToken" placeholder="Enter your subscription key">
-            <button class="popup-btn" onclick="redeemToken()">
+            <button class="popup-btn purple-gradient flex-center flex-row-gap hover-lift" onclick="redeemToken()">
                 <i class="fas fa-gift"></i> Redeem Key
             </button>
             
             <h3 style="color: #c084fc; margin: 20px 0 10px 0;">Your Referral Link</h3>
             <input type="text" id="referralLink" value="https://osintkit.com/ref/8492" readonly>
-            <button class="popup-btn" onclick="copyReferralLink()">
+            <button class="popup-btn purple-gradient flex-center flex-row-gap hover-lift" onclick="copyReferralLink()">
                 <i class="fas fa-link"></i> Copy Link
             </button>
             
-            <div class="referral-stats">
+            <div class="referral-stats purple-tinted-section">
                 <div style="color: #a1a1aa; margin-bottom: 5px;">Total Referrals</div>
                 <div class="referral-count" id="referralCount">12</div>
                 <div style="color: #a1a1aa; font-size: 0.9rem;">People have used your link</div>
@@ -1309,17 +1264,17 @@
 
     <!-- Logout Confirmation Popup -->
     <div id="logoutPopup" class="popup-overlay" style="display: none;">
-        <div class="logout-popup">
-            <div class="card-icon" style="margin: 0 auto 15px; background: rgba(239, 68, 68, 0.3);">
+        <div class="logout-popup glass-panel">
+            <div class="card-icon flex-center" style="margin: 0 auto 15px; background: rgba(239, 68, 68, 0.3);">
                 <i class="fas fa-sign-out-alt" style="color: #fca5a5;"></i>
             </div>
             <h2>Confirm Logout</h2>
             <p>Are you sure you want to log out of your account?</p>
             <div class="logout-popup-buttons">
-                <button class="logout-cancel-btn" onclick="closePopup('logoutPopup')">
+                <button class="logout-cancel-btn flex-row-gap hover-lift" onclick="closePopup('logoutPopup')">
                     <i class="fas fa-times"></i> Cancel
                 </button>
-                <button class="logout-confirm-btn" onclick="confirmLogout()">
+                <button class="logout-confirm-btn flex-row-gap hover-lift" onclick="confirmLogout()">
                     <i class="fas fa-sign-out-alt"></i> Logout
                 </button>
             </div>
@@ -1348,7 +1303,72 @@
             }
         ];
 
-        // Notification system
+        // ===== Shared Utility Functions =====
+
+        const DATE_FORMAT_OPTIONS = { year: 'numeric', month: 'long', day: 'numeric' };
+
+        function formatDate(date) {
+            return date.toLocaleDateString('en-US', DATE_FORMAT_OPTIONS);
+        }
+
+        function openPopup(popupId) {
+            document.getElementById(popupId).style.display = 'flex';
+        }
+
+        function closePopup(popupId) {
+            document.getElementById(popupId).style.display = 'none';
+        }
+
+        function generateRandomString(length) {
+            let result = '';
+            while (result.length < length) {
+                result += Math.random().toString(36).substring(2);
+            }
+            return result.substring(0, length);
+        }
+
+        function copyToClipboard(text, successMessage, failMessage) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showNotification(successMessage);
+                });
+            } else {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+
+                try {
+                    document.execCommand('copy');
+                    showNotification(successMessage);
+                } catch (err) {
+                    showNotification(failMessage || 'Failed to copy to clipboard!', true);
+                }
+
+                document.body.removeChild(textArea);
+            }
+        }
+
+        function copyElementText(elementId, successMessage) {
+            const text = document.getElementById(elementId).textContent;
+            copyToClipboard(text, successMessage);
+        }
+
+        function refreshKey(elementId, prefix, generatingMsg, doneMsg) {
+            showNotification(generatingMsg);
+            setTimeout(() => {
+                const newKey = prefix + generateRandomString(26);
+                document.getElementById(elementId).textContent = newKey;
+                showNotification(doneMsg);
+            }, 1000);
+        }
+
+        // ===== Notification System =====
+
         function showNotification(message, isError = false) {
             const notificationId = Date.now();
             const icon = isError ? 'fa-exclamation-circle' : 'fa-check-circle';
@@ -1369,7 +1389,7 @@
             const notificationContainer = document.getElementById('NotificationContainer');
             
             const notification = document.createElement('div');
-            notification.className = `notification ${notificationData.isError ? 'error' : 'success'}`;
+            notification.className = `notification flex-row-gap ${notificationData.isError ? 'error' : 'success'}`;
             notification.innerHTML = notificationData.message;
             notification.dataset.id = notificationData.id;
             
@@ -1410,13 +1430,12 @@
             notification.dataset.timeoutId = timeoutId;
         }
 
-        // Logout functions
         function openLogoutPopup() {
-            document.getElementById('logoutPopup').style.display = 'flex';
+            openPopup('logoutPopup');
         }
 
         function confirmLogout() {
-            showNotification('<i class="fas fa-sign-out-alt"></i> Logging out...');
+            showNotification('Logging out...');
             setTimeout(() => {
                 window.location.href = 'homepage.html';
             }, 1000);
@@ -1427,7 +1446,7 @@
             const searchInput = document.getElementById('searchInput').value;
             
             if (!searchInput.trim()) {
-                showNotification('<i class="fas fa-exclamation-circle"></i> Please enter a search term', true);
+                showNotification('Please enter a search term', true);
                 return;
             }
 
@@ -1452,7 +1471,7 @@
                 allBreachData.push(data);
                 
                 const resultCard = document.createElement('div');
-                resultCard.className = 'breach-card';
+                resultCard.className = 'breach-card glass-panel';
                 resultCard.style.animationDelay = `${index * 0.2}s`;
                 
                 resultCard.innerHTML = `
@@ -1469,40 +1488,17 @@
 
         function copyAllData() {
             if (allBreachData.length === 0) {
-                showNotification('<i class="fas fa-exclamation-circle"></i> No data to copy', true);
+                showNotification('No data to copy', true);
                 return;
             }
             
             const allDataText = JSON.stringify(allBreachData, null, 2);
-            
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(allDataText).then(() => {
-                    showNotification('<i class="fas fa-check-circle"></i> All data copied to clipboard!');
-                });
-            } else {
-                const textArea = document.createElement('textarea');
-                textArea.value = allDataText;
-                textArea.style.position = 'fixed';
-                textArea.style.left = '-999999px';
-                textArea.style.top = '-999999px';
-                document.body.appendChild(textArea);
-                textArea.focus();
-                textArea.select();
-                
-                try {
-                    document.execCommand('copy');
-                    showNotification('<i class="fas fa-check-circle"></i> All data copied to clipboard!');
-                } catch (err) {
-                    showNotification('<i class="fas fa-exclamation-circle"></i> Failed to copy data to clipboard!', true);
-                }
-                
-                document.body.removeChild(textArea);
-            }
+            copyToClipboard(allDataText, 'All data copied to clipboard!', 'Failed to copy data to clipboard!');
         }
 
         function exportAllData() {
             if (allBreachData.length === 0) {
-                showNotification('<i class="fas fa-exclamation-circle"></i> No data to export', true);
+                showNotification('No data to export', true);
                 return;
             }
             
@@ -1514,7 +1510,7 @@
             link.download = 'breach_data_export.json';
             link.click();
             
-            showNotification('<i class="fas fa-check-circle"></i> Data exported successfully!');
+            showNotification('Data exported successfully!');
         }
         
         function toggleMenu() {
@@ -1526,91 +1522,48 @@
         }
 
         function openSettingsPopup() {
-            document.getElementById('settingsPopup').style.display = 'flex';
+            openPopup('settingsPopup');
             const count = Math.floor(Math.random() * 20) + 10;
             document.getElementById('referralCount').textContent = count;
             
-            // Generate random activation date (within last year)
             const activationDate = new Date();
             activationDate.setMonth(activationDate.getMonth() - Math.floor(Math.random() * 12));
             activationDate.setDate(Math.floor(Math.random() * 28) + 1);
-            document.getElementById('activationDate').textContent = activationDate.toLocaleDateString('en-US', { 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-            });
+            document.getElementById('activationDate').textContent = formatDate(activationDate);
             
-            // Set expiry date 1 year after activation
             const expiryDate = new Date(activationDate);
             expiryDate.setFullYear(expiryDate.getFullYear() + 1);
-            document.getElementById('expiryDate').textContent = expiryDate.toLocaleDateString('en-US', { 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-            });
-        }
-
-        function closePopup(popupId) {
-            document.getElementById(popupId).style.display = 'none';
+            document.getElementById('expiryDate').textContent = formatDate(expiryDate);
         }
 
         function redeemToken() {
             const token = document.getElementById('redeemToken').value;
             if (token) {
-                showNotification('<i class="fas fa-check-circle"></i> Token redemption successful! Your subscription has been updated.');
+                showNotification('Token redemption successful! Your subscription has been updated.');
                 closePopup('settingsPopup');
             } else {
-                showNotification('<i class="fas fa-exclamation-circle"></i> Please enter a valid token.', true);
+                showNotification('Please enter a valid token.', true);
             }
         }
 
         function copyReferralLink() {
-            const referralLink = document.getElementById('referralLink');
-            referralLink.select();
-            document.execCommand('copy');
-            showNotification('<i class="fas fa-check-circle"></i> Copied to clipboard!');
+            copyElementText('referralLink', 'Copied to clipboard!');
         }
 
         function copyCurrentToken() {
-            const tokenElement = document.getElementById('currentToken');
-            const range = document.createRange();
-            range.selectNode(tokenElement);
-            window.getSelection().removeAllRanges();
-            window.getSelection().addRange(range);
-            document.execCommand('copy');
-            window.getSelection().removeAllRanges();
-            showNotification('<i class="fas fa-check-circle"></i> Auth Key copied to clipboard!');
+            copyElementText('currentToken', 'Auth Key copied to clipboard!');
         }
 
         function copyCurrentApiKey() {
-            const tokenElement = document.getElementById('ApiKey');
-            const range = document.createRange();
-            range.selectNode(tokenElement);
-            window.getSelection().removeAllRanges();
-            window.getSelection().addRange(range);
-            document.execCommand('copy');
-            window.getSelection().removeAllRanges();
-            showNotification('<i class="fas fa-check-circle"></i> API Key copied to clipboard!');
+            copyElementText('ApiKey', 'API Key copied to clipboard!');
         }
 
         function refreshAuthToken() {
-            showNotification('<i class="fas fa-sync-alt"></i> Generating new auth key...');
-            setTimeout(() => {
-                // Generate a random token
-                const newToken = 'OSINT_' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-                document.getElementById('currentToken').textContent = newToken;
-                showNotification('<i class="fas fa-check-circle"></i> New auth key generated!');
-            }, 1000);
+            refreshKey('currentToken', 'OSINT_', 'Generating new auth key...', 'New auth key generated!');
         }
 
         function refreshApiKey() {
-            showNotification('<i class="fas fa-sync-alt"></i> Generating new API key...');
-            setTimeout(() => {
-                // Generate a random API key URL
-                const newApiKey = 'https://osintkit.com/api/' + Math.random().toString(36).substring(2, 10);
-                document.getElementById('ApiKey').textContent = newApiKey;
-                showNotification('<i class="fas fa-check-circle"></i> New API key generated!');
-            }, 1000);
+            refreshKey('ApiKey', 'https://osintkit.com/api/', 'Generating new API key...', 'New API key generated!');
         }
 
         function handleProfilePicUpload(event) {
@@ -1637,9 +1590,9 @@
         function updateDisplayName() {
             const displayName = document.getElementById('displayName').value;
             if (displayName.trim()) {
-                showNotification('<i class="fas fa-check-circle"></i> Display name updated!');
+                showNotification('Display name updated!');
             } else {
-                showNotification('<i class="fas fa-exclamation-circle"></i> Please enter a valid display name', true);
+                showNotification('Please enter a valid display name', true);
             }
         }
 
