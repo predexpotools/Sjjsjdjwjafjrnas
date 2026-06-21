@@ -1435,9 +1435,14 @@
             searchBtn.innerHTML = '<span class="loading-spinner"></span> Retrieving Data...';
 
             setTimeout(() => {
-                displaySearchResults();
-                searchBtn.disabled = false;
-                searchBtn.innerHTML = '<i class="fas fa-search"></i> Search';
+                try {
+                    displaySearchResults();
+                } catch (err) {
+                    showNotification('<i class="fas fa-exclamation-circle"></i> An error occurred while processing results', true);
+                } finally {
+                    searchBtn.disabled = false;
+                    searchBtn.innerHTML = '<i class="fas fa-search"></i> Search';
+                }
             }, 3000);
         }
 
@@ -1478,6 +1483,8 @@
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(allDataText).then(() => {
                     showNotification('<i class="fas fa-check-circle"></i> All data copied to clipboard!');
+                }).catch(() => {
+                    showNotification('<i class="fas fa-exclamation-circle"></i> Failed to copy data to clipboard!', true);
                 });
             } else {
                 const textArea = document.createElement('textarea');
@@ -1506,15 +1513,21 @@
                 return;
             }
             
-            const dataStr = JSON.stringify(allBreachData, null, 2);
-            const dataBlob = new Blob([dataStr], {type: 'application/json'});
-            
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(dataBlob);
-            link.download = 'breach_data_export.json';
-            link.click();
-            
-            showNotification('<i class="fas fa-check-circle"></i> Data exported successfully!');
+            try {
+                const dataStr = JSON.stringify(allBreachData, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                
+                const link = document.createElement('a');
+                const objectUrl = URL.createObjectURL(dataBlob);
+                link.href = objectUrl;
+                link.download = 'breach_data_export.json';
+                link.click();
+                URL.revokeObjectURL(objectUrl);
+                
+                showNotification('<i class="fas fa-check-circle"></i> Data exported successfully!');
+            } catch (err) {
+                showNotification('<i class="fas fa-exclamation-circle"></i> Failed to export data', true);
+            }
         }
         
         function toggleMenu() {
@@ -1567,8 +1580,16 @@
         function copyReferralLink() {
             const referralLink = document.getElementById('referralLink');
             referralLink.select();
-            document.execCommand('copy');
-            showNotification('<i class="fas fa-check-circle"></i> Copied to clipboard!');
+            try {
+                const success = document.execCommand('copy');
+                if (success) {
+                    showNotification('<i class="fas fa-check-circle"></i> Copied to clipboard!');
+                } else {
+                    showNotification('<i class="fas fa-exclamation-circle"></i> Failed to copy referral link', true);
+                }
+            } catch (err) {
+                showNotification('<i class="fas fa-exclamation-circle"></i> Failed to copy referral link', true);
+            }
         }
 
         function copyCurrentToken() {
@@ -1577,9 +1598,17 @@
             range.selectNode(tokenElement);
             window.getSelection().removeAllRanges();
             window.getSelection().addRange(range);
-            document.execCommand('copy');
+            try {
+                const success = document.execCommand('copy');
+                if (success) {
+                    showNotification('<i class="fas fa-check-circle"></i> Auth Key copied to clipboard!');
+                } else {
+                    showNotification('<i class="fas fa-exclamation-circle"></i> Failed to copy auth key', true);
+                }
+            } catch (err) {
+                showNotification('<i class="fas fa-exclamation-circle"></i> Failed to copy auth key', true);
+            }
             window.getSelection().removeAllRanges();
-            showNotification('<i class="fas fa-check-circle"></i> Auth Key copied to clipboard!');
         }
 
         function copyCurrentApiKey() {
@@ -1588,9 +1617,17 @@
             range.selectNode(tokenElement);
             window.getSelection().removeAllRanges();
             window.getSelection().addRange(range);
-            document.execCommand('copy');
+            try {
+                const success = document.execCommand('copy');
+                if (success) {
+                    showNotification('<i class="fas fa-check-circle"></i> API Key copied to clipboard!');
+                } else {
+                    showNotification('<i class="fas fa-exclamation-circle"></i> Failed to copy API key', true);
+                }
+            } catch (err) {
+                showNotification('<i class="fas fa-exclamation-circle"></i> Failed to copy API key', true);
+            }
             window.getSelection().removeAllRanges();
-            showNotification('<i class="fas fa-check-circle"></i> API Key copied to clipboard!');
         }
 
         function refreshAuthToken() {
@@ -1615,23 +1652,33 @@
 
         function handleProfilePicUpload(event) {
             const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const profileImage = document.getElementById('profileImage');
-                    const profilePlaceholder = document.getElementById('profilePlaceholder');
-                    
-                    profileImage.src = e.target.result;
-                    profileImage.style.display = 'block';
-                    profilePlaceholder.style.display = 'none';
-                    
-                    const headerAvatar = document.querySelector('.user-avatar');
-                    headerAvatar.style.backgroundImage = `url(${e.target.result})`;
-                    headerAvatar.style.backgroundSize = 'cover';
-                    headerAvatar.textContent = '';
-                };
-                reader.readAsDataURL(file);
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                showNotification('<i class="fas fa-exclamation-circle"></i> Image must be under 5 MB', true);
+                event.target.value = '';
+                return;
             }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const profileImage = document.getElementById('profileImage');
+                const profilePlaceholder = document.getElementById('profilePlaceholder');
+                
+                profileImage.src = e.target.result;
+                profileImage.style.display = 'block';
+                profilePlaceholder.style.display = 'none';
+                
+                const headerAvatar = document.querySelector('.user-avatar');
+                headerAvatar.style.backgroundImage = `url(${e.target.result})`;
+                headerAvatar.style.backgroundSize = 'cover';
+                headerAvatar.textContent = '';
+            };
+            reader.onerror = function() {
+                showNotification('<i class="fas fa-exclamation-circle"></i> Failed to read the selected image', true);
+                event.target.value = '';
+            };
+            reader.readAsDataURL(file);
         }
 
         function updateDisplayName() {
